@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Ultimate Pretty Chess: Walk Around the Test Board</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#board-section">Skip to the board</a>
+
+  <header>
+    <h1>Ultimate Pretty Chess: Walk Around the Test Board</h1>
+    <p>Version 1 web prototype. Step around the board like a chess analyst, and hear and feel the squares in spatial stereo through ordinary earphones.</p>
+    <p><button type="button" id="start-audio">Start Sound</button> <span id="audio-state">Sound is off until you press Start Sound or touch the board.</span></p>
+  </header>
+
+  <main>
+    <section id="status-section" aria-labelledby="status-heading">
+      <h2 id="status-heading">Live Status</h2>
+      <p id="status" class="status" role="status" aria-live="polite">Ready. Choose a position, then walk around the board.</p>
+      <p id="haptic-status" class="status"></p>
+      <p id="last-haptic" class="status">Last haptic cue: none yet.</p>
+    </section>
+
+    <section id="position-section" aria-labelledby="position-heading">
+      <h2 id="position-heading">Test Position</h2>
+      <fieldset>
+        <legend>Choose one of the four test positions</legend>
+        <div id="position-choices"></div>
+      </fieldset>
+      <h3 id="position-title">Position details</h3>
+      <div id="position-details"></div>
+    </section>
+
+    <section id="mode-section" aria-labelledby="mode-heading">
+      <h2 id="mode-heading">Chess Mode</h2>
+      <fieldset>
+        <legend>Pretty Chess Mode or Ultimate Accurate Mode, a 50/50 split</legend>
+        <label><input type="radio" name="chess-mode" value="pretty" checked> Pretty Chess Mode: exploratory cues, with an opportunity haptic and a soft question-mark haptic on tricky capture squares</label>
+        <label><input type="radio" name="chess-mode" value="ultimate"> Ultimate Accurate Mode: crisp accurate cues, with no question marks</label>
+      </fieldset>
+    </section>
+
+    <section id="walk-section" aria-labelledby="walk-heading">
+      <h2 id="walk-heading">Walk Around the Test Board</h2>
+
+      <fieldset>
+        <legend>Analyst vantage point</legend>
+        <div class="buttons" id="vantage-buttons"></div>
+        <div class="buttons">
+          <button type="button" id="step-clockwise">Step Clockwise</button>
+          <button type="button" id="step-anticlockwise">Step Anticlockwise</button>
+          <button type="button" id="cross-centre">Cross Over the Centre</button>
+        </div>
+        <p id="vantage-state">Vantage: White's Camp (South).</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Viewing mode</legend>
+        <label><input type="radio" name="view-mode" value="part" checked> Part-of-Board Observer View: only the squares in your current sector</label>
+        <label><input type="radio" name="view-mode" value="whole"> Whole-Board-from-That-Part View: all 64 squares from your observer's rotated perspective</label>
+        <label class="inline" for="sector-focus">Sector in Part-of-Board View</label>
+        <select id="sector-focus">
+          <option value="follow">Follow my vantage point</option>
+          <option value="whiteCamp">White's camp</option>
+          <option value="blackCamp">Black's camp</option>
+          <option value="kingside">Kingside</option>
+          <option value="queenside">Queenside</option>
+          <option value="centre">Centre</option>
+        </select>
+        <p id="view-state">Part-of-Board Observer View, sector: White's camp.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Actions</legend>
+        <div class="buttons">
+          <button type="button" id="sweep-view">Sweep Current View</button>
+          <button type="button" id="confirmatory">Play Confirmatory Traversal</button>
+          <button type="button" id="stop-play">Stop</button>
+        </div>
+        <h3>Temporary Swirl Simulator</h3>
+        <p id="swirl-note"><strong>Temporary until Pixel Buds Pro head tracking arrives.</strong> The swirl sweeps spatial stereo smoothly around the position's sample combination, with four stages of escalating hint intensity.</p>
+        <div class="buttons" id="swirl-buttons">
+          <button type="button" data-stage="1">Swirl Stage 1: Faint Whisper</button>
+          <button type="button" data-stage="2">Swirl Stage 2: Muted Confirmation</button>
+          <button type="button" data-stage="3">Swirl Stage 3: Bold Commit Nudge</button>
+          <button type="button" data-stage="4">Swirl Stage 4: Breakthrough Burst</button>
+          <button type="button" id="swirl-full">Run Full 4-Stage Escalation</button>
+        </div>
+        <p id="combination-note"></p>
+      </fieldset>
+    </section>
+
+    <section id="board-section" aria-labelledby="board-heading">
+      <h2 id="board-heading">Board</h2>
+      <p id="board-help">Use the arrow keys to step square by square, or drag a finger or pointer across the board. Each square you touch plays a spatial stereo tone and a haptic cue together. Press Enter or Space to hear the square's full details, D for the departure identity of its piece, C for a capture cue, and B for the blockade hum and closing bracket.</p>
+      <p id="orientation-note"></p>
+      <div id="board-labels-top" class="edge-labels" aria-hidden="true"></div>
+      <div id="board" role="grid" aria-labelledby="board-heading" aria-describedby="board-help"></div>
+      <div id="board-labels-bottom" class="edge-labels" aria-hidden="true"></div>
+      <h3>Square Details</h3>
+      <p id="square-details">No square selected yet.</p>
+    </section>
+
+    <section id="haptic-section" aria-labelledby="haptic-heading">
+      <h2 id="haptic-heading">Try the Haptic Cues</h2>
+      <p>These buttons play each cue from the simple haptics layer at the selected square, or at the centre if none is selected.</p>
+      <div class="buttons">
+        <button type="button" data-haptic="flow">Flow Haptic</button>
+        <button type="button" data-haptic="departure">Departure Identity</button>
+        <button type="button" data-haptic="capture">Capture</button>
+        <button type="button" data-haptic="confirmatory">Confirmatory Haptic</button>
+        <button type="button" data-haptic="question">Opportunity and Question Mark</button>
+        <button type="button" data-haptic="blockade">Blockade Hum and Closing Bracket</button>
+      </div>
+    </section>
+
+    <section id="settings-section" aria-labelledby="settings-heading">
+      <h2 id="settings-heading">Tuneable Settings</h2>
+      <p>Settings are saved in this browser and restored when you return.</p>
+      <div class="slider">
+        <label for="stereoWidth">Stereo Width: <output id="stereoWidth-out" for="stereoWidth">70</output></label>
+        <input type="range" id="stereoWidth" min="0" max="100" step="1" value="70">
+      </div>
+      <div class="slider">
+        <label for="depthRollOff">Rank Depth Roll-Off: <output id="depthRollOff-out" for="depthRollOff">55</output></label>
+        <input type="range" id="depthRollOff" min="0" max="100" step="1" value="55">
+      </div>
+      <div class="slider">
+        <label for="roomWarmth">Room Warmth: <output id="roomWarmth-out" for="roomWarmth">25</output></label>
+        <input type="range" id="roomWarmth" min="0" max="100" step="1" value="25">
+      </div>
+      <div class="slider">
+        <label for="masterVolume">Master Volume: <output id="masterVolume-out" for="masterVolume">70</output></label>
+        <input type="range" id="masterVolume" min="0" max="100" step="1" value="70">
+      </div>
+      <div class="slider">
+        <label for="hapticScale">Haptic Intensity: <output id="hapticScale-out" for="hapticScale">80</output></label>
+        <input type="range" id="hapticScale" min="0" max="100" step="1" value="80">
+      </div>
+      <div class="slider">
+        <label for="sweepSpeed">Sweep Speed: <output id="sweepSpeed-out" for="sweepSpeed">50</output></label>
+        <input type="range" id="sweepSpeed" min="0" max="100" step="1" value="50">
+      </div>
+      <div class="slider">
+        <label for="speechRate">Speech Rate: <output id="speechRate-out" for="speechRate">100</output></label>
+        <input type="range" id="speechRate" min="50" max="200" step="5" value="100">
+      </div>
+      <div class="slider">
+        <label for="voice">Tutor Voice</label>
+        <select id="voice"><option value="">Automatic, preferring English (UK)</option></select>
+      </div>
+      <div class="buttons">
+        <button type="button" id="reset-settings">Reset Defaults</button>
+      </div>
+    </section>
+
+    <section id="limits-section" aria-labelledby="limits-heading">
+      <h2 id="limits-heading">How This Works and Known Limits</h2>
+      <ul>
+        <li>Spatial stereo uses the Web Audio API with HRTF binaural panning for left and right, plus distance, brightness roll-off and a light stereo room reflection for near and far. It is tuned for ordinary stereo earphones.</li>
+        <li>The analyst vantage point rotates the board. From White's Camp the a-file is on your left and rank 8 is far ahead. From Black's Camp the h-file is on your left and rank 1 is far ahead. From the Kingside or Queenside, files become near and far and ranks become left and right.</li>
+        <li>Crossing Over the Centre jumps to the opposite vantage point, for example White's Camp to Black's Camp, and announces the reorientation.</li>
+        <li>Haptics use the browser vibration function, navigator.vibrate. On desktop browsers without vibration the cue is shown in the status area instead.</li>
+        <li>The phone has one vibration motor, so square location comes from where your finger touches, fused with the left and right stereo position of the sound.</li>
+        <li>Front and back depth is harder to judge than left and right without head tracking. The roll-off and room warmth sliders let you tune it by ear.</li>
+        <li>The Swirl Simulator is temporary until Pixel Buds Pro head tracking arrives.</li>
+        <li>This web prototype has not yet been tested on a physical Pixel 11 Pro, real earphones, TalkBack, Jieshuo or VoiceOver.</li>
+        <li>The tactical test position is a constructed teaching position. The three championship positions were replayed from the published game scores.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>Ultimate Pretty Chess: Walk Around the Test Board, version 1 web prototype.</p>
+  </footer>
+
+  <script src="positions.js"></script>
+  <script src="spatial-haptics.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
